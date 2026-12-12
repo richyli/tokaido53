@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東海道五十三次：跟著浮世繪走一趟</title>
+<meta name="description" content="從不同版本的浮世繪看東海道的宿場，找到它們現在的位置。十宿試作版。">
+<link rel="icon" href="data:,">
+<meta property="og:title" content="東海道五十三次：跟著浮世繪走一趟">
+<meta property="og:description" content="從不同版本的浮世繪看東海道的宿場，找到它們現在的位置。">
+<meta property="og:image" content="https://richyli.github.io/tokaido53/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div class="scr" id="map">
+    <h1>東海道五十三次<small>跟著浮世繪，從江戶日本橋走到京都三条大橋　十宿試作版</small></h1>
+    <p class="lead" id="mapLead"></p>
+    <div id="routeWrap"><svg id="route" viewBox="0 0 1280 470" role="img" aria-label="東海道路線圖：日本橋到京都三条大橋的 55 個地點"></svg></div>
+    <div id="legend"><i class="a"></i>可以進去<i class="b"></i>去過了<i class="c"></i>試作版還沒做</div>
+    <div id="strip"></div><div id="tours"></div><div id="tip"></div>
+  </div>
+  <div class="scr" id="st">
+    <div class="head"><span class="no" id="stNo"></span><div><h2 id="stName"></h2></div><span class="yomi" id="stYomi"></span><span class="lead" id="stLead"></span><span class="nav"><button id="prev">◀ 上一宿</button><button id="next">下一宿 ▶</button></span></div>
+    <div id="view"><div class="wrap" id="wrap"><img class="print" id="print" alt=""></div><div id="bub"></div><div id="loupe"></div></div>
+    <div id="vcap"><div class="tools"><button id="btnHs">看點</button><button id="btnLoupe">放大鏡</button></div><div class="txt"><b id="vTitle"></b><span id="vMeta"></span><div id="vNote"></div></div></div>
+    <div id="side"><div class="tabs"><button>看畫</button><button>版本</button><button>現在這裡</button></div><div class="pane" id="p0"></div><div class="pane" id="p1"></div><div class="pane" id="p2"></div></div>
+  </div>
+  <div class="scr" id="tour">
+    <div class="t" id="tTitle"></div><div class="n" id="tN"></div><div class="img"><img id="tImg" alt=""></div><div class="dots" id="tDots"></div>
+    <div class="txt" id="tTxt"></div><div class="ctl"><button id="tPrev">上一張</button><button id="tGo" class="go">去這一宿</button><button id="tNext">下一張</button></div>
+  </div>
+  <div class="scr" id="gallery"><div class="pg"><h2>圖錄</h2><div class="sub" id="gSub"></div><div class="filt" id="gFilt"></div><div class="grid" id="gGrid"></div></div></div>
+  <div class="scr" id="diary"><div class="pg"><h2>旅日記</h2><div class="sub" id="dSub"></div><div class="diary" id="dGrid"></div></div></div>
+  <div class="scr" id="info"><div class="pg"><h2>說明與出處</h2><div class="info" id="iBody"></div></div></div>
+  <div id="cmp"><div class="pick l"><label for="cA">左</label><select id="cA"></select></div><button class="x" id="cX">關閉對照</button><div class="pick r"><label for="cB">右</label><select id="cB"></select></div>
+    <div class="box"><img id="cImgA" alt=""><img id="cImgB" class="top" alt=""><div class="bar" id="cBar"></div></div><input type="range" id="cRange" min="0" max="100" value="50" aria-label="拖曳分隔線"><div class="cap"><div id="cCapA"></div><div id="cCapB"></div></div></div>
+  <div id="bar"><button data-go="map">道中圖</button><span class="mode"><button id="mTrip">旅</button><button id="mArt">畫</button></span><button data-go="gallery">圖錄</button><button data-go="diary">旅日記</button><span class="sp"></span><span class="where" id="where"></span><button data-go="info">說明與出處</button></div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
