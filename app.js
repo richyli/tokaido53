@@ -5,7 +5,7 @@ const ST = D.stations, PILOT = ST.filter(s => s.key), BY = Object.fromEntries(PI
 const vers = k => ORDER.filter(s => D.sizes[k + "_" + s]), img = (k, s, t) => `img/${t ? "t/" : ""}${k}_${s}.jpg`;
 const short = s => s.name.replace("京・三条大橋", "京"), noLabel = s => s.i === 0 ? "起點" : s.i === 54 ? "終點" : `第 ${s.i} 宿`;
 const narrow = () => innerWidth <= 900;
-let S = { scr: "map", st: null, ver: "hoeido", hs: true, el: null, tour: null, slide: 0, gf: "all", mm: "art", mf: "all" }, seen = {};
+let S = { scr: "map", st: null, ver: "hoeido", hs: true, el: null, tour: null, slide: 0, gf: "all", mm: "art", mf: "all", th: "fuji", ths: "all", thr: "all" }, seen = {};
 try { seen = JSON.parse(localStorage.getItem("tokaido53_seen") || "{}"); } catch (e) {}
 const saveSeen = () => { try { localStorage.setItem("tokaido53_seen", JSON.stringify(seen)); } catch (e) {} };
 
@@ -15,6 +15,7 @@ function route() {
   const key0 = S.scr + "/" + S.st, p = location.hash.replace(/^#\/?/, "").split("/"); $("cmp").classList.remove("on"); const prevSt = S.st;
   if (p[0] === "s" && BY[p[1]]) { S.scr = "st"; S.st = p[1]; S.ver = vers(S.st).includes(p[2]) ? p[2] : "hoeido"; if (prevSt !== S.st) S.el = null; seen[S.st] = 1; saveSeen(); }
   else if (p[0] === "t" && C.tours.find(t => t.id === p[1])) { S.scr = "tour"; S.tour = p[1]; S.slide = Math.max(0, Math.min(+p[2] || 0, C.tours.find(t => t.id === p[1]).slides.length - 1)); }
+  else if (p[0] === "themes") { S.scr = "themes"; S.th = (C.themes.themes.find(t => t.id === p[1]) || C.themes.themes[0]).id; }
   else if (["gallery", "info", "tours", "here", "museum"].includes(p[0])) S.scr = p[0]; else S.scr = "map";
   render(); if (narrow() && key0 !== S.scr + "/" + S.st) scrollTo(0, 0);
 }
@@ -22,7 +23,7 @@ addEventListener("hashchange", route);
 function render() {
   document.querySelectorAll(".scr").forEach(n => n.classList.toggle("on", n.id === S.scr));
   document.querySelectorAll("#top nav a").forEach(a => a.classList.toggle("on", a.dataset.s === S.scr || (a.dataset.s === "tours" && S.scr === "tour")));
-  $("ecmp").classList.remove("on"); ({ map: drawMap, st: drawStation, tour: drawTour, tours: drawTours, gallery: drawGallery, info: drawInfo, here: drawHere, museum: drawMuseum })[S.scr]();
+  $("ecmp").classList.remove("on"); ({ map: drawMap, st: drawStation, tour: drawTour, tours: drawTours, themes: drawThemes, gallery: drawGallery, info: drawInfo, here: drawHere, museum: drawMuseum })[S.scr]();
   drawPlates(); if (S.scr !== "st") hideLoupe();
 }
 
@@ -158,6 +159,34 @@ function openCmp() {
 }
 $("btnCmp").onclick = openCmp; $("cX").onclick = () => $("cmp").classList.remove("on");
 
+// ── 主題比較：跨宿場、跨版本，同一類東西怎麼畫
+const REG = [[0, 10, "江戶～箱根"], [11, 21, "三島～岡部"], [22, 32, "藤枝～白須賀"], [33, 43, "二川～宮"], [44, 54, "桑名～京都"]];
+const SKEYS = ["nihonbashi", "shinagawa", "kawasaki", "kanagawa", "hodogaya", "totsuka", "fujisawa", "hiratsuka", "oiso", "odawara", "hakone", "mishima", "numazu", "hara", "yoshiwara", "kanbara", "yui", "okitsu", "ejiri", "fuchu", "mariko", "okabe", "fujieda", "shimada", "kanaya", "nissaka", "kakegawa", "fukuroi", "mitsuke", "hamamatsu", "maisaka", "arai", "shirasuka", "futagawa", "yoshida", "goyu", "akasaka", "fujikawa", "okazaki", "chiryu", "narumi", "miya", "kuwana", "yokkaichi", "ishiyakushi", "shono", "kameyama", "seki", "sakanoshita", "tsuchiyama", "minakuchi", "ishibe", "kusatsu", "otsu", "kyoto"];
+const regOf = k => { const i = SKEYS.indexOf(k); return REG.findIndex(r => i >= r[0] && i <= r[1]); };
+function drawThemes() {
+  const T = C.themes, th = T.themes.find(t => t.id === S.th), tx = T.text[th.id] || { sections: [], pairs: [], sum: th.desc, depth: "統計" };
+  const grp = { fuji: "景", mountain: "景", sea: "景", river: "景", tree: "景", flower: "景", weather: "景", land: "景", bridge: "物", boat: "物", cross: "物", carry: "物", horse: "物", shop: "物", house: "物", castle: "物", shrine: "物", marker: "物", traveler: "人", local: "人", figure: "人" }, gn = { 景: "景物", 物: "建物與器物", 人: "人物" };
+  let h = ""; for (const g of ["景", "物", "人"]) { h += `<div class="grp">${gn[g]}</div>`; for (const t of T.themes.filter(t => grp[t.id] === g)) h += `<button data-t="${t.id}" class="${t.id === S.th ? "on" : ""}">${t.name}<small>${t.n}</small></button>`; }
+  $("thList").innerHTML = h; $("thList").querySelectorAll("button").forEach(b => b.onclick = () => { S.ths = "all"; S.thr = "all"; go("#/themes/" + b.dataset.t); $("thMain").scrollTop = 0; });
+  $("thName").textContent = th.name; $("thBadge").textContent = tx.depth === "細看" ? "已逐張比對" : "統計為主"; $("thBadge").className = "badge" + (tx.depth === "細看" ? "" : " s"); $("thSum").textContent = tx.sum || th.desc;
+  // 統計：各系列比例、各段路處數
+  const order = ["hoeido", "gyosho", "reisho", "kyoka", "tate", "tsui", "sohitsu", "hokusai"], ser = order.filter(v => T.prints[v]);
+  const bars = ser.map(v => { const p = Math.round(100 * (th.perSeries[v] || 0) / T.prints[v]); return `<div class="bar"><b style="font-weight:400">${SE[v].short}</b><div><i style="width:${p}%"></i></div><span>${p}%</span></div>`; }).join("");
+  const rc = REG.map(() => 0); th.occ.forEach(o => rc[regOf(o[0])]++); const mx = Math.max(1, ...rc);
+  const regs = REG.map((r, i) => `<div class="bar"><b style="font-weight:400">${r[2]}</b><div><i style="width:${100 * rc[i] / mx}%"></i></div><span>${rc[i]}</span></div>`).join("");
+  $("thStat").innerHTML = `<div><h4>各系列有這個主題的畫（佔該系列全部的比例）</h4>${bars}</div><div><h4>各段路上標到的處數</h4>${regs}<p style="font-size:12px;color:var(--sub);margin:8px 0 0">標號是人工看圖定的，只代表這裡收的 ${Object.values(T.prints).reduce((a, b) => a + b, 0)} 張畫。</p></div>`;
+  $("thText").innerHTML = tx.sections.map(s => `<section><h4>${s[0]}</h4><p>${s[1]}</p></section>`).join("");
+  const cell = (o, big) => `<button class="tc" data-k="${o[0]}" data-v="${o[1]}" data-n="${o[2]}" title="${BY[o[0]].name}　${SE[o[1]].name}"><img loading="lazy" src="themes_crops/${th.id}/${o[0]}_${o[1]}_${o[2]}.jpg" alt=""><b>${short(BY[o[0]])}　${SE[o[1]].short}</b>${big ? `<span>${big}</span>` : `<span>${o[5]}</span>`}</button>`;
+  const pairs = (tx.pairs || []).map(p => { const o = th.occ.find(x => x[0] === p[0] && x[1] === p[1]); return o ? cell(o, p[2]) : ""; }).join("");
+  $("thPairsH").style.display = $("thPairs").style.display = pairs ? "" : "none"; $("thPairs").innerHTML = pairs;
+  const vs = ["all"].concat(ser), regsB = ["all"].concat(REG.map((_, i) => i));
+  $("thFilt").innerHTML = vs.map(v => `<button data-v="${v}" class="${S.ths === v ? "on" : ""}">${v === "all" ? "全部系列" : SE[v].short}</button>`).join("");
+  $("thReg").innerHTML = regsB.map(r => `<button data-r="${r}" class="${String(S.thr) === String(r) ? "on" : ""}">${r === "all" ? "全線" : REG[r][2]}</button>`).join("");
+  $("thFilt").querySelectorAll("button").forEach(b => b.onclick = () => { S.ths = b.dataset.v; drawThemes(); }); $("thReg").querySelectorAll("button").forEach(b => b.onclick = () => { S.thr = b.dataset.r; drawThemes(); });
+  const L = th.occ.filter(o => (S.ths === "all" || o[1] === S.ths || (S.ths === "hoeido" && o[1] === "hoeido_b")) && (S.thr === "all" || regOf(o[0]) === +S.thr));
+  $("thCount").textContent = `${L.length} 處　點任一張，回到那一幅畫`; $("thGrid").innerHTML = L.map(o => cell(o)).join("");
+  $("themes").querySelectorAll("button.tc").forEach(b => b.onclick = () => { go(`#/s/${b.dataset.k}/${b.dataset.v}`); setTimeout(() => pick(b.dataset.n, true), 900); });
+}
 // ── 主題導覽
 function drawTour() {
   const t = C.tours.find(x => x.id === S.tour), sl = t.slides[S.slide], s = BY[sl.st];

@@ -136,3 +136,25 @@ h3 small{font-family:var(--font);font-size:12px;color:var(--sub);letter-spacing:
 }
 
 #route .pin.sm circle{stroke-width:2} #route .pin.sm:hover circle,#route .pin.sm:focus circle{r:10}
+
+/* 主題比較 */
+#themes{grid-template-columns:clamp(200px,16vw,260px) minmax(0,1fr)}
+#thList{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px 8px}
+#thList button{display:flex;justify-content:space-between;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:5px 10px;font-family:var(--min);font-size:15px;color:var(--ink)}
+#thList button small{color:var(--sub);font-family:var(--font);font-size:12px} #thList button:hover{background:#2a2420} #thList button.on{border-left-color:var(--kin);background:#2a2420;color:var(--kin2)}
+#thList .grp{font-size:12px;color:var(--sub);letter-spacing:.2em;margin:10px 10px 2px}
+#thMain{overflow:auto;padding:18px 26px 40px;min-width:0}
+.thHead h2{font-size:30px;letter-spacing:.15em;color:var(--kin2);display:inline-block;margin-right:12px} .badge{font-size:12px;border:1px solid var(--kin);color:var(--kin2);padding:1px 9px;border-radius:2px;vertical-align:6px} .badge.s{border-color:var(--line);color:var(--sub)}
+.thHead p{font-family:var(--min);font-size:17px;margin:6px 0 10px}
+#thStat{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px 30px;background:#1b1714;border:1px solid var(--line);padding:12px 16px;margin-bottom:6px}
+#thStat h4{margin:0 0 6px;font-family:var(--min);font-size:14px;color:var(--kin);letter-spacing:.1em;font-weight:600}
+.bar{display:grid;grid-template-columns:74px 1fr 40px;align-items:center;gap:8px;font-size:13px;line-height:1.7} .bar i{display:block;height:9px;background:var(--kin);opacity:.85;border-radius:1px} .bar span{color:var(--sub);text-align:right}
+#thText section{margin:12px 0} #thText h4{font-family:var(--min);font-size:16px;margin:0 0 2px;color:var(--ink);letter-spacing:.1em} #thText h4::before{content:"◆ ";color:var(--shu);font-size:10px;vertical-align:2px} #thText p{font-size:14.5px;color:#ddd3bd;max-width:60em}
+#thPairs{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.tc{flex:none;width:150px;background:#1b1714;border:1px solid var(--line);padding:5px;text-align:left;display:flex;flex-direction:column;gap:3px} .tc:hover{border-color:var(--kin)}
+.tc img{width:100%;aspect-ratio:1;object-fit:cover;background:#000;display:block} .tc b{font-family:var(--min);font-size:12.5px;color:var(--kin2);font-weight:600;line-height:1.35} .tc span{font-size:11.5px;color:var(--sub);line-height:1.35}
+#thPairs .tc{width:190px}
+#thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#thMain h3{margin-top:22px}
+@media (max-width:900px){#themes.on{display:block} #thList{display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:6px} #thList button{flex:none;width:auto;border-left:0;border-bottom:3px solid transparent;padding:5px 9px;white-space:nowrap} #thList button.on{border-bottom-color:var(--kin)} #thList .grp{display:none} #thMain{padding:12px 12px 30px;overflow:visible} #thStat{grid-template-columns:1fr} #thGrid{grid-template-columns:repeat(3,1fr)} #thPairs .tc{width:150px}}
+.bar{grid-template-columns:96px 1fr 40px}

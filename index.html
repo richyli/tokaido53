@@ -16,7 +16,7 @@
 <body>
 <header id="top">
   <a class="brand" href="#/"><span class="seal">東海道</span><b>東海道五十三次</b><small>浮世繪導覽</small></a>
-  <nav><a href="#/" data-s="map">道中圖</a><a href="#/tours" data-s="tours">主題導覽</a><a href="#/gallery" data-s="gallery">圖錄</a><a href="#/info" data-s="info">說明與出處</a></nav>
+  <nav><a href="#/" data-s="map">道中圖</a><a href="#/tours" data-s="tours">主題導覽</a><a href="#/themes" data-s="themes">主題比較</a><a href="#/gallery" data-s="gallery">圖錄</a><a href="#/info" data-s="info">說明與出處</a></nav>
 </header>
 <main id="main">
   <section class="scr" id="map">
@@ -52,6 +52,18 @@
   </section>
   <section class="scr" id="here"><div class="pg"><h2>我在宿場現場</h2><p class="sub" id="hSub">正在取得你的位置……位置只在手機上計算，不會送出。</p><div id="hList"></div><div id="hMap"></div></div></section>
   <section class="scr" id="museum"><div class="pg"><h2>我在博物館看一幅畫</h2><p class="sub">先選系列，或輸入宿場名稱。畫上通常寫著宿場名與畫題。</p><input id="mQ" type="search" placeholder="宿場名稱，例如：蒲原、Kanbara、16" aria-label="宿場名稱"><div class="filt" id="mFilt"></div><div class="grid big" id="mGrid"></div></div></section>
+  <section class="scr" id="themes">
+    <aside id="thList"></aside>
+    <div id="thMain">
+      <div class="thHead"><h2 id="thName"></h2><span class="badge" id="thBadge"></span><p id="thSum"></p></div>
+      <div id="thStat"></div>
+      <div id="thText"></div>
+      <h3 id="thPairsH">對照</h3><div id="thPairs"></div>
+      <h3>全部標到的位置<small id="thCount"></small></h3>
+      <div class="filt" id="thFilt"></div><div class="filt" id="thReg"></div>
+      <div id="thGrid"></div>
+    </div>
+  </section>
   <section class="scr" id="tours"><div class="pg"><h2>主題導覽</h2><p class="sub">把不同宿場的畫排在一起看。</p><div id="tourCards"></div></div></section>
   <section class="scr" id="tour">
     <div class="timg"><img id="tImg" alt=""></div>
