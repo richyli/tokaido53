@@ -47,7 +47,8 @@ function drawMap() {
   h += `<path class="road" d="M${ST.map(s => px(s.lon, s.lat).map(v => v.toFixed(1)).join(",")).join("L")}"/>`;
   for (const s of ST) if (!s.key) { const q = px(s.lon, s.lat); h += `<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="4.2" data-tip="${noLabel(s)}　${s.name}（${s.yomi}）　製作中"/>`; }
   const UP = { nihonbashi: 1, hakone: 1, hara: 0, kanbara: 1, yui: 0, mariko: 1, shimada: 0, goyu: 1, shono: 1, kyoto: 1 };
-  for (const s of PILOT) { const q = px(s.lon, s.lat), up = UP[s.key], nm = short(s), w = 24, hh = nm.length * 17 + 8, by = up ? q[1] - 26 - hh : q[1] + 26, bx = q[0] - w / 2;
+  for (const s of PILOT) if (!(s.key in UP)) { const q = px(s.lon, s.lat); h += `<g class="pin sm${seen[s.key] ? " seen" : ""}" tabindex="0" role="link" aria-label="${s.name}" data-k="${s.key}" data-tip="${noLabel(s)}　${s.name}（${s.yomi}）"><circle cx="${q[0]}" cy="${q[1]}" r="6.5"/></g>`; }
+  for (const s of PILOT.filter(s => s.key in UP)) { const q = px(s.lon, s.lat), up = UP[s.key], nm = short(s), w = 24, hh = nm.length * 17 + 8, by = up ? q[1] - 26 - hh : q[1] + 26, bx = q[0] - w / 2;
     h += `<g class="pin${seen[s.key] ? " seen" : ""}" tabindex="0" role="link" aria-label="${s.name}" data-k="${s.key}" data-tip="${noLabel(s)}　${s.name}（${s.yomi}）"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${up ? by + hh : by}"/><rect x="${bx}" y="${by}" width="${w}" height="${hh}" rx="3"/>` +
       [...nm].map((ch, i) => `<text x="${q[0]}" y="${by + 19 + i * 17}" text-anchor="middle">${ch}</text>`).join("") + `<circle cx="${q[0]}" cy="${q[1]}" r="9.5"/></g>`; }
   const R = $("route"); R.innerHTML = h;
@@ -183,14 +184,21 @@ function drawInfo() {
 // ── 物件比較：同一個元素在各版本的放大圖
 function openElemCmp(n) {
   const k = S.st, c = C.stations[k], vs = vers(k), W = 260;
-  $("eTitle").textContent = `${BY[k].name}　${n}　${c.elems[n][0]}：各版本怎麼畫`; $("eNote").textContent = c.elems[n][1] + "　點任一張，回到那個版本。";
-  $("eGrid").innerHTML = vs.map(v => { const xy = c.prints[v].hs[n], se = SE[v];
-    if (!xy) return `<div class="ecard none"><div class="crop">這個版本沒有畫</div><b>${se.short}</b><span>${se.artist}　${se.year}</span></div>`;
-    const z = D.sizes[k + "_" + v], cs = Math.min(z[0], z[1]) * .3, cx = Math.max(0, Math.min(z[0] - cs, z[0] * xy[0] / 100 - cs / 2)), cy = Math.max(0, Math.min(z[1] - cs, z[1] * xy[1] / 100 - cs / 2));
-    return `<button class="ecard" data-v="${v}"><div class="crop" style="background-image:url(${img(k, v)});background-size:${(z[0] / cs * 100).toFixed(2)}% ${(z[1] / cs * 100).toFixed(2)}%;background-position:${(cx / (z[0] - cs || 1) * 100).toFixed(2)}% ${(cy / (z[1] - cs || 1) * 100).toFixed(2)}%"></div><b>${se.short}</b><span>${se.artist}　${se.year}</span></button>`; }).join("");
+  $("eTitle").textContent = `${BY[k].name}　${n}　${c.elems[n][0]}：各版本怎麼畫`; $("eNote").textContent = c.elems[n][1] + "　點任一張，回到那個版本。" + (vs.filter(v => !c.prints[v].hs[n]).length ? "　沒有畫這個元素的版本：" + vs.filter(v => !c.prints[v].hs[n]).map(v => SE[v].short).join("、") + "。" : "");
+  const has = vs.filter(v => c.prints[v].hs[n]), miss = vs.filter(v => !c.prints[v].hs[n]);
+  $("eGrid").innerHTML = has.map(v => { const xy = c.prints[v].hs[n], se = SE[v];
+    return `<button class="ecard" data-v="${v}"><div class="crop" data-v="${v}" data-x="${xy[0]}" data-y="${xy[1]}"></div><b>${se.short}</b><span>${se.artist}　${se.year}</span></button>`; }).join("");
   $("eGrid").querySelectorAll("button.ecard").forEach(b => b.onclick = () => { $("ecmp").classList.remove("on"); go(`#/s/${k}/${b.dataset.v}`); setTimeout(() => pick(n, true), 700); });
-  $("ecmp").classList.add("on"); hideLoupe();
+  const n_ = has.length || 1, W_ = innerWidth / innerHeight, cols = narrow() ? 2 : Math.min(n_, Math.max(2, Math.ceil(Math.sqrt(n_ * W_ / 1.8))));
+  $("eGrid").style.setProperty("--ec", cols); $("eGrid").style.setProperty("--er", Math.ceil(n_ / cols));
+  $("ecmp").classList.add("on"); hideLoupe(); requestAnimationFrame(() => fitCrops(k));
 }
+function fitCrops(k) { // 每個格子依自己的長寬比取同樣比例尺的區域，不變形
+  $("eGrid").querySelectorAll(".crop[data-x]").forEach(el => { const z = D.sizes[k + "_" + el.dataset.v], bw = el.clientWidth, bh = el.clientHeight; if (!bw || !bh) return;
+    const wh = Math.min(z[0], z[1]) * .3, ww = wh * bw / bh, sc = bh / wh, cx = Math.max(0, Math.min(z[0] - ww, z[0] * el.dataset.x / 100 - ww / 2)), cy = Math.max(0, Math.min(z[1] - wh, z[1] * el.dataset.y / 100 - wh / 2));
+    el.style.backgroundImage = `url(${img(k, el.dataset.v)})`; el.style.backgroundSize = `${z[0] * sc}px ${z[1] * sc}px`; el.style.backgroundPosition = `${-cx * sc}px ${-cy * sc}px`; });
+}
+addEventListener("resize", () => { if ($("ecmp").classList.contains("on")) fitCrops(S.st); });
 $("eX").onclick = () => $("ecmp").classList.remove("on");
 
 // ── 手機情境一：我在宿場現場（位置只在手機上計算）

@@ -112,12 +112,12 @@ h3 small{font-family:var(--font);font-size:12px;color:var(--sub);letter-spacing:
  .swipe{display:block;font-size:12.5px;color:var(--sub);padding:4px 10px;direction:ltr;text-align:center} #loc{padding-bottom:110px} }
 
 /* 物件比較：同一個元素在各版本的放大圖 */
-#ecmp{position:fixed;inset:0;z-index:2000;background:#100d0c;display:none;flex-direction:column;padding:10px 18px 14px;overflow:auto} #ecmp.on{display:flex}
-#ecmp .cbar{display:flex;justify-content:space-between;align-items:center} #ecmp .cbar b{font-family:var(--min);font-size:19px;color:var(--kin2);letter-spacing:.12em} #ecmp .cbar button{background:#231e1b;border:1px solid rgba(201,164,92,.55);color:var(--kin2);padding:3px 12px;font-family:var(--min)}
-#eNote{color:var(--sub);font-size:14px;margin:6px 0 12px}
-#eGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.ecard{background:#1b1714;border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left} .ecard:hover{border-color:var(--kin)}
-.ecard .crop{width:100%;aspect-ratio:1;background-repeat:no-repeat;background-color:#000;box-shadow:0 0 0 1px #000,0 0 0 4px #0d0b0a,0 0 0 5px var(--kin)}
+#ecmp{position:fixed;inset:0;z-index:2000;background:#100d0c;display:none;flex-direction:column;padding:10px 18px 12px;overflow:hidden} #ecmp.on{display:flex}
+#ecmp .cbar{flex:none;display:flex;justify-content:space-between;align-items:center} #ecmp .cbar b{font-family:var(--min);font-size:19px;color:var(--kin2);letter-spacing:.12em} #ecmp .cbar button{background:#231e1b;border:1px solid rgba(201,164,92,.55);color:var(--kin2);padding:3px 12px;font-family:var(--min)}
+#eNote{flex:none;color:var(--sub);font-size:14px;margin:4px 0 10px}
+#eGrid{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:repeat(var(--ec,4),1fr);grid-template-rows:repeat(var(--er,2),minmax(0,1fr))}
+.ecard{background:#1b1714;border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:0;min-width:0;overflow:hidden} .ecard:hover{border-color:var(--kin)}
+.ecard .crop{flex:1;min-height:0;width:100%;background-repeat:no-repeat;background-color:#000;box-shadow:0 0 0 1px #000,0 0 0 4px #0d0b0a,0 0 0 5px var(--kin)}
 .ecard b{font-family:var(--min);color:var(--kin2);font-size:15px} .ecard span{font-size:12.5px;color:var(--sub);line-height:1.5}
 .ecard.none{opacity:.5;cursor:default} .ecard.none .crop{display:grid;place-items:center;color:var(--sub);font-size:13px;background:#0d0b0a}
 .ebtn{margin-top:7px;background:var(--kin);color:#1a1512;border:0;padding:4px 12px;font-family:var(--min);font-size:13.5px}
@@ -132,5 +132,7 @@ h3 small{font-family:var(--font);font-size:12px;color:var(--sub);letter-spacing:
  #mstart button{background:linear-gradient(#2c2520,#1d1916);border:1px solid var(--kin);padding:12px 14px;text-align:left} #mstart b{display:block;font-family:var(--min);font-size:19px;color:var(--kin2);letter-spacing:.1em} #mstart small{color:var(--sub);font-size:13px}
  #mmode{display:flex;position:sticky;top:44px;z-index:15;background:#171412;border-bottom:1px solid var(--line)} #mmode button{flex:1;background:transparent;border:0;padding:8px;font-family:var(--min);font-size:15px;color:var(--sub);border-bottom:2px solid transparent} #mmode button.on{color:var(--kin2);border-bottom-color:var(--kin)}
  #st.site #loc{order:1} #st.site #center{order:2} #st.site #txt{order:3} #st.site #loc{padding-bottom:16px} #st.site #now{height:260px}
- #ecmp{padding:8px 10px} #eGrid{grid-template-columns:repeat(2,1fr);gap:8px} .ecard{padding:5px}
+ #ecmp{padding:8px 10px} #ecmp{overflow:auto} #eGrid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:none;gap:8px} .ecard .crop{flex:none;aspect-ratio:1} .ecard{padding:5px}
 }
+
+#route .pin.sm circle{stroke-width:2} #route .pin.sm:hover circle,#route .pin.sm:focus circle{r:10}
