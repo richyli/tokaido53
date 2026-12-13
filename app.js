@@ -5,7 +5,7 @@ const ST = D.stations, PILOT = ST.filter(s => s.key), BY = Object.fromEntries(PI
 const vers = k => ORDER.filter(s => D.sizes[k + "_" + s]), img = (k, s, t) => `img/${t ? "t/" : ""}${k}_${s}.jpg`;
 const short = s => s.name.replace("京・三条大橋", "京"), noLabel = s => s.i === 0 ? "起點" : s.i === 54 ? "終點" : `第 ${s.i} 宿`;
 const narrow = () => innerWidth <= 900;
-let S = { scr: "map", st: null, ver: "hoeido", hs: true, el: null, tour: null, slide: 0, gf: "all" }, seen = {};
+let S = { scr: "map", st: null, ver: "hoeido", hs: true, el: null, tour: null, slide: 0, gf: "all", mm: "art", mf: "all" }, seen = {};
 try { seen = JSON.parse(localStorage.getItem("tokaido53_seen") || "{}"); } catch (e) {}
 const saveSeen = () => { try { localStorage.setItem("tokaido53_seen", JSON.stringify(seen)); } catch (e) {} };
 
@@ -15,14 +15,14 @@ function route() {
   const key0 = S.scr + "/" + S.st, p = location.hash.replace(/^#\/?/, "").split("/"); $("cmp").classList.remove("on"); const prevSt = S.st;
   if (p[0] === "s" && BY[p[1]]) { S.scr = "st"; S.st = p[1]; S.ver = vers(S.st).includes(p[2]) ? p[2] : "hoeido"; if (prevSt !== S.st) S.el = null; seen[S.st] = 1; saveSeen(); }
   else if (p[0] === "t" && C.tours.find(t => t.id === p[1])) { S.scr = "tour"; S.tour = p[1]; S.slide = Math.max(0, Math.min(+p[2] || 0, C.tours.find(t => t.id === p[1]).slides.length - 1)); }
-  else if (["gallery", "info", "tours"].includes(p[0])) S.scr = p[0]; else S.scr = "map";
+  else if (["gallery", "info", "tours", "here", "museum"].includes(p[0])) S.scr = p[0]; else S.scr = "map";
   render(); if (narrow() && key0 !== S.scr + "/" + S.st) scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
 function render() {
   document.querySelectorAll(".scr").forEach(n => n.classList.toggle("on", n.id === S.scr));
   document.querySelectorAll("#top nav a").forEach(a => a.classList.toggle("on", a.dataset.s === S.scr || (a.dataset.s === "tours" && S.scr === "tour")));
-  ({ map: drawMap, st: drawStation, tour: drawTour, tours: drawTours, gallery: drawGallery, info: drawInfo })[S.scr]();
+  $("ecmp").classList.remove("on"); ({ map: drawMap, st: drawStation, tour: drawTour, tours: drawTours, gallery: drawGallery, info: drawInfo, here: drawHere, museum: drawMuseum })[S.scr]();
   drawPlates(); if (S.scr !== "st") hideLoupe();
 }
 
@@ -66,6 +66,7 @@ function fitWrap() {
 }
 addEventListener("resize", () => { if (S.scr === "st") { fitWrap(); hideLoupe(); } if ($("cmp").classList.contains("on")) fitCmp(); });
 function drawStation() {
+  $("st").classList.toggle("site", S.mm === "site"); document.querySelectorAll("#mmode button").forEach(b => { b.classList.toggle("on", b.dataset.m === S.mm); b.onclick = () => { S.mm = b.dataset.m; drawStation(); scrollTo(0, 0); }; });
   const k = S.st, s = BY[k], c = C.stations[k], vs = vers(k), se = SE[S.ver], p = c.prints[S.ver], idx = PILOT.indexOf(s);
   $("stNo").textContent = noLabel(s); $("stName").textContent = s.name; $("stYomi").textContent = `${s.yomi}　${s.en}`; $("stLead").textContent = c.lead;
   $("prev").disabled = idx === 0; $("next").disabled = idx === PILOT.length - 1; $("prev").onclick = () => go("#/s/" + PILOT[idx - 1].key); $("next").onclick = () => go("#/s/" + PILOT[idx + 1].key);
@@ -99,7 +100,8 @@ function drawStation() {
 }
 function markEl() {
   const c = C.stations[S.st]; $("marks").querySelectorAll(".hs").forEach(b => b.classList.toggle("on", b.dataset.n === S.el)); $("elems").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === S.el));
-  $("elemNote").innerHTML = S.el ? `<b>${S.el}　${c.elems[S.el][0]}</b>　${c.elems[S.el][1]}` : "";
+  $("elemNote").innerHTML = S.el ? `<b>${S.el}　${c.elems[S.el][0]}</b>　${c.elems[S.el][1]}<br><button class="ebtn" id="eOpen">比較各版本怎麼畫「${c.elems[S.el][0]}」</button>` : "";
+  if (S.el) $("eOpen").onclick = () => openElemCmp(S.el);
 }
 // 點號碼：自動變成放大鏡，對準那個位置；之後跟著游標走，點畫面其他地方或按 Esc 關掉
 const ZOOM = 2.6; let loupeOn = false;
@@ -111,8 +113,10 @@ function loupeAt(x, y, label) { // x,y：相對 wrap 的像素
   L.style.left = (wr.left - vr.left + x) + "px"; L.style.top = (wr.top - vr.top + y) + "px"; $("loupeNo").textContent = label || ""; loupeOn = true; $("wrap").style.cursor = "zoom-out";
 }
 function hideLoupe() { $("loupe").style.display = "none"; loupeOn = false; $("wrap").style.cursor = ""; }
-function pick(n) {
-  const c = C.stations[S.st], xy = c.prints[S.ver].hs[n]; if (!xy) return; S.el = n; markEl();
+function pick(n, force) {
+  const c = C.stations[S.st], xy = c.prints[S.ver].hs[n]; if (!xy) return;
+  if (S.el === n && !force) { S.el = null; markEl(); hideLoupe(); return; }
+  S.el = n; markEl();
   if (!S.hs) { S.hs = true; $("view").classList.remove("nohs"); $("btnHs").textContent = "隱藏標號"; }
   if (narrow()) { const r = $("view").getBoundingClientRect(); if (r.top < 40 || r.bottom > innerHeight) scrollTo(0, scrollY + r.top - 56); }
   const wr = $("wrap").getBoundingClientRect(); loupeAt(wr.width * xy[0] / 100, wr.height * xy[1] / 100, `${n}　${c.elems[n][0]}`);
@@ -120,7 +124,7 @@ function pick(n) {
 $("wrap").addEventListener("mousemove", e => { if (!loupeOn) return; const wr = $("wrap").getBoundingClientRect(); loupeAt(e.clientX - wr.left, e.clientY - wr.top, ""); });
 $("wrap").addEventListener("click", e => { const wr = $("wrap").getBoundingClientRect(); if (loupeOn) { hideLoupe(); S.el = null; markEl(); } else loupeAt(e.clientX - wr.left, e.clientY - wr.top, ""); });
 $("wrap").addEventListener("mouseleave", () => { if (loupeOn && !S.el) hideLoupe(); });
-addEventListener("keydown", e => { if (e.key === "Escape") { if ($("cmp").classList.contains("on")) $("cmp").classList.remove("on"); else { hideLoupe(); S.el = null; if (S.scr === "st") markEl(); } }
+addEventListener("keydown", e => { if (e.key === "Escape") { if ($("ecmp").classList.contains("on")) $("ecmp").classList.remove("on"); else if ($("cmp").classList.contains("on")) $("cmp").classList.remove("on"); else { hideLoupe(); S.el = null; if (S.scr === "st") markEl(); } }
   if (S.scr === "st" && !$("cmp").classList.contains("on") && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !/SELECT|INPUT/.test(document.activeElement.tagName)) { const vs = vers(S.st), i = vs.indexOf(S.ver) + (e.key === "ArrowRight" ? 1 : -1); if (vs[i]) go(`#/s/${S.st}/${vs[i]}`); } });
 $("btnHs").onclick = () => { S.hs = !S.hs; $("view").classList.toggle("nohs", !S.hs); $("btnHs").textContent = S.hs ? "隱藏標號" : "顯示標號"; if (!S.hs) { hideLoupe(); S.el = null; markEl(); } };
 
@@ -176,4 +180,50 @@ function drawInfo() {
   $("iBody").innerHTML = C.info.map(x => `<section><h3>${x.h}</h3>${x.b}</section>`).join("") + `<section><h3>各系列</h3>${ORDER.map(v => `<p><b>${SE[v].name}</b>　${SE[v].artist}　${SE[v].year}<br>${SE[v].note}</p>`).join("")}</section><section><h3>圖檔出處</h3><p>全部取自 Wikimedia Commons，授權為公有領域。每張圖的原始頁面：</p><table><tr><th>宿</th><th>版本</th><th>出處</th></tr>` +
     D.credits.map(r => `<tr><td>${short(BY[r[1]])}</td><td>${SE[r[2]].short}</td><td><a href="${r[3]}" target="_blank" rel="noopener">${r[4]}</a></td></tr>`).join("") + `</table></section>`;
 }
+// ── 物件比較：同一個元素在各版本的放大圖
+function openElemCmp(n) {
+  const k = S.st, c = C.stations[k], vs = vers(k), W = 260;
+  $("eTitle").textContent = `${BY[k].name}　${n}　${c.elems[n][0]}：各版本怎麼畫`; $("eNote").textContent = c.elems[n][1] + "　點任一張，回到那個版本。";
+  $("eGrid").innerHTML = vs.map(v => { const xy = c.prints[v].hs[n], se = SE[v];
+    if (!xy) return `<div class="ecard none"><div class="crop">這個版本沒有畫</div><b>${se.short}</b><span>${se.artist}　${se.year}</span></div>`;
+    const z = D.sizes[k + "_" + v], cs = Math.min(z[0], z[1]) * .3, cx = Math.max(0, Math.min(z[0] - cs, z[0] * xy[0] / 100 - cs / 2)), cy = Math.max(0, Math.min(z[1] - cs, z[1] * xy[1] / 100 - cs / 2));
+    return `<button class="ecard" data-v="${v}"><div class="crop" style="background-image:url(${img(k, v)});background-size:${(z[0] / cs * 100).toFixed(2)}% ${(z[1] / cs * 100).toFixed(2)}%;background-position:${(cx / (z[0] - cs || 1) * 100).toFixed(2)}% ${(cy / (z[1] - cs || 1) * 100).toFixed(2)}%"></div><b>${se.short}</b><span>${se.artist}　${se.year}</span></button>`; }).join("");
+  $("eGrid").querySelectorAll("button.ecard").forEach(b => b.onclick = () => { $("ecmp").classList.remove("on"); go(`#/s/${k}/${b.dataset.v}`); setTimeout(() => pick(n, true), 700); });
+  $("ecmp").classList.add("on"); hideLoupe();
+}
+$("eX").onclick = () => $("ecmp").classList.remove("on");
+
+// ── 手機情境一：我在宿場現場（位置只在手機上計算）
+const hav = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+let HMAP = null;
+function drawHere() {
+  const show = (lat, lon) => {
+    const near = ST.map(s => [s, hav(lat, lon, s.lat, s.lon)]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    $("hSub").textContent = near[0][1] < 3 ? `你就在${short(near[0][0])}附近。` : `離你最近的是${short(near[0][0])}，大約 ${near[0][1].toFixed(1)} 公里。`;
+    $("hList").innerHTML = near.map(([s, d]) => s.key ? `<button data-k="${s.key}"><img src="${img(s.key, "hoeido", 1)}" alt=""><span><b>${noLabel(s)}　${s.name}</b>${d.toFixed(1)} 公里　${vers(s.key).length} 個版本的畫</span></button>` : `<button class="nodata" disabled><span><b>${noLabel(s)}　${s.name}</b>${d.toFixed(1)} 公里　內容製作中</span></button>`).join("");
+    $("hList").querySelectorAll("button[data-k]").forEach(b => b.onclick = () => { S.mm = "site"; go("#/s/" + b.dataset.k); });
+    if (window.L) { if (!HMAP) { HMAP = L.map($("hMap")); L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "地理院タイル" }).addTo(HMAP); }
+      HMAP.eachLayer(l => { if (l instanceof L.CircleMarker || l instanceof L.Marker) l.remove(); }); L.circleMarker([lat, lon], { radius: 8, color: "#2f5d86", fillOpacity: .7 }).addTo(HMAP).bindTooltip("你在這裡", { permanent: true });
+      near.forEach(([s]) => L.marker([s.lat, s.lon]).addTo(HMAP).bindTooltip(short(s))); HMAP.fitBounds([[lat, lon], [near[0][0].lat, near[0][0].lon]], { padding: [40, 40], maxZoom: 15 }); setTimeout(() => HMAP.invalidateSize(), 80); }
+  };
+  if (!window.L) { nowMap(BY.nihonbashi, C.stations.nihonbashi.now); setTimeout(() => window.L && S.scr === "here" && drawHere(), 1200); }
+  if (!navigator.geolocation) { $("hSub").textContent = "這支手機無法定位。可以從最下方的宿場札直接選。"; return; }
+  navigator.geolocation.getCurrentPosition(p => show(p.coords.latitude, p.coords.longitude), () => { $("hSub").textContent = "沒有取得位置（可能沒有允許定位）。可以從最下方的宿場札直接選。"; $("hList").innerHTML = ""; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+
+// ── 手機情境二：我在博物館看一幅畫
+function drawMuseum() {
+  const all = []; for (const s of PILOT) for (const v of vers(s.key)) all.push([s, v]);
+  const fs = ["all"].concat(ORDER.filter(v => v !== "hoeido_b" && all.some(a => a[1] === v)));
+  $("mFilt").innerHTML = fs.map(v => `<button data-v="${v}" class="${S.mf === v ? "on" : ""}">${v === "all" ? "全部" : SE[v].short + "（" + ({ tsui: "國芳・廣重・國貞", sohitsu: "國貞＋廣重", hokusai: "北齋" }[v] || "廣重") + "）"}</button>`).join("");
+  $("mFilt").querySelectorAll("button").forEach(b => b.onclick = () => { S.mf = b.dataset.v; drawMuseum(); });
+  const q = ($("mQ").value || "").trim().toLowerCase();
+  const hit = ([s, v]) => (S.mf === "all" || v === S.mf || (S.mf === "hoeido" && v === "hoeido_b")) && (!q || s.name.includes(q) || s.yomi.includes(q) || s.en.toLowerCase().includes(q) || String(s.i) === q);
+  const list = all.filter(hit);
+  $("mGrid").innerHTML = list.length ? list.map(([s, v]) => `<button data-k="${s.key}" data-v="${v}"><img loading="lazy" src="${img(s.key, v, 1)}" alt=""><span>${noLabel(s)}　${short(s)}<br>${SE[v].short}</span></button>`).join("") : `<p class="sub">找不到。這一版只做了部分宿場，其餘製作中。</p>`;
+  $("mGrid").querySelectorAll("button").forEach(b => b.onclick = () => { S.mm = "art"; go(`#/s/${b.dataset.k}/${b.dataset.v}`); });
+}
+$("mQ").oninput = () => drawMuseum();
+document.querySelectorAll("#mstart button").forEach(b => b.onclick = () => go(b.dataset.go));
+
 route(); window.READY = true; window.APP = { S, go, vers, pick };

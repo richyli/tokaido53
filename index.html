@@ -20,11 +20,13 @@
 </header>
 <main id="main">
   <section class="scr" id="map">
+    <div id="mstart"><button data-go="#/here"><b>我在宿場現場</b><small>用手機定位，找到最近的宿場，看當年畫的是什麼</small></button><button data-go="#/museum"><b>我在博物館看一幅畫</b><small>從系列、畫師或宿場，找到眼前這一幅的說明</small></button></div>
     <div class="mapbox"><svg id="route" viewBox="0 0 1280 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="東海道路線圖：日本橋到京都三条大橋的 55 個地點"></svg><div id="tip"></div>
       <div class="swipe">← 左右滑動看全線 →</div><div id="legend"><i class="a"></i>可以進去<i class="b"></i>去過了<i class="c"></i>試作版還沒做</div></div>
     <aside class="mapside"><h1>東海道五十三次</h1><p class="lead" id="mapLead"></p><h3>主題導覽</h3><div id="tourList"></div></aside>
   </section>
   <section class="scr" id="st">
+    <div id="mmode"><button data-m="site">在現場</button><button data-m="art">看畫</button></div>
     <aside id="loc">
       <div class="stname"><span class="no" id="stNo"></span><h2 id="stName"></h2><span class="yomi" id="stYomi"></span></div>
       <p class="lead" id="stLead"></p>
@@ -48,6 +50,8 @@
       <div id="analysis"></div>
     </aside>
   </section>
+  <section class="scr" id="here"><div class="pg"><h2>我在宿場現場</h2><p class="sub" id="hSub">正在取得你的位置……位置只在手機上計算，不會送出。</p><div id="hList"></div><div id="hMap"></div></div></section>
+  <section class="scr" id="museum"><div class="pg"><h2>我在博物館看一幅畫</h2><p class="sub">先選系列，或輸入宿場名稱。畫上通常寫著宿場名與畫題。</p><input id="mQ" type="search" placeholder="宿場名稱，例如：蒲原、Kanbara、16" aria-label="宿場名稱"><div class="filt" id="mFilt"></div><div class="grid big" id="mGrid"></div></div></section>
   <section class="scr" id="tours"><div class="pg"><h2>主題導覽</h2><p class="sub">把不同宿場的畫排在一起看。</p><div id="tourCards"></div></div></section>
   <section class="scr" id="tour">
     <div class="timg"><img id="tImg" alt=""></div>
@@ -58,6 +62,7 @@
   <section class="scr" id="info"><div class="pg"><h2>說明與出處</h2><div class="info" id="iBody"></div></div></section>
 </main>
 <footer id="nav55"><button id="navToggle" aria-expanded="true">五十三次　▾</button><div id="plates"></div></footer>
+<div id="ecmp"><div class="cbar"><b id="eTitle"></b><button id="eX">關閉</button></div><p id="eNote"></p><div id="eGrid"></div></div>
 <div id="cmp"><div class="cbar"><b id="cTitle"></b><button id="cX">關閉比較</button></div>
   <div class="cols"><div class="col"><select id="cA" aria-label="左邊的版本"></select><div class="cv"><div class="wrap" id="cWrapA"><img id="cImgA" alt=""></div></div><p id="cCapA"></p></div>
   <div class="col"><select id="cB" aria-label="右邊的版本"></select><div class="cv"><div class="wrap" id="cWrapB"><img id="cImgB" alt=""></div></div><p id="cCapB"></p></div></div>
