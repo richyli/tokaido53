@@ -178,7 +178,7 @@ function drawGallery() {
 }
 // ── 說明與出處
 function drawInfo() {
-  $("iBody").innerHTML = C.info.map(x => `<section><h3>${x.h}</h3>${x.b}</section>`).join("") + `<section><h3>各系列</h3>${ORDER.map(v => `<p><b>${SE[v].name}</b>　${SE[v].artist}　${SE[v].year}<br>${SE[v].note}</p>`).join("")}</section><section><h3>圖檔出處</h3><p>全部取自 Wikimedia Commons，授權為公有領域。每張圖的原始頁面：</p><table><tr><th>宿</th><th>版本</th><th>出處</th></tr>` +
+  $("iBody").innerHTML = C.info.map(x => `<section><h3>${x.h}</h3>${x.b}</section>`).join("") + `<section><h3>各系列</h3>${ORDER.map(v => `<p><b>${SE[v].name}</b>　${SE[v].artist}　${SE[v].year}<br>${SE[v].note}</p>`).join("")}</section><section><h3>圖檔出處</h3><p>全部取自 Wikimedia Commons，授權為公有領域（少數標示 CC0）。每張圖的原始頁面：</p><table><tr><th>宿</th><th>版本</th><th>出處</th></tr>` +
     D.credits.map(r => `<tr><td>${short(BY[r[1]])}</td><td>${SE[r[2]].short}</td><td><a href="${r[3]}" target="_blank" rel="noopener">${r[4]}</a></td></tr>`).join("") + `</table></section>`;
 }
 // ── 物件比較：同一個元素在各版本的放大圖
