@@ -14,31 +14,54 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="stage">
-  <div class="scr" id="map">
-    <h1>東海道五十三次<small>跟著浮世繪，從江戶日本橋走到京都三条大橋　十宿試作版</small></h1>
-    <p class="lead" id="mapLead"></p>
-    <div id="routeWrap"><svg id="route" viewBox="0 0 1280 470" role="img" aria-label="東海道路線圖：日本橋到京都三条大橋的 55 個地點"></svg></div>
-    <div id="legend"><i class="a"></i>可以進去<i class="b"></i>去過了<i class="c"></i>試作版還沒做</div>
-    <div id="strip"></div><div id="tours"></div><div id="tip"></div>
-  </div>
-  <div class="scr" id="st">
-    <div class="head"><span class="no" id="stNo"></span><div><h2 id="stName"></h2></div><span class="yomi" id="stYomi"></span><span class="lead" id="stLead"></span><span class="nav"><button id="prev">◀ 上一宿</button><button id="next">下一宿 ▶</button></span></div>
-    <div id="view"><div class="wrap" id="wrap"><img class="print" id="print" alt=""></div><div id="bub"></div><div id="loupe"></div></div>
-    <div id="vcap"><div class="tools"><button id="btnHs">看點</button><button id="btnLoupe">放大鏡</button></div><div class="txt"><b id="vTitle"></b><span id="vMeta"></span><div id="vNote"></div></div></div>
-    <div id="side"><div class="tabs"><button>看畫</button><button>版本</button><button>現在這裡</button></div><div class="pane" id="p0"></div><div class="pane" id="p1"></div><div class="pane" id="p2"></div></div>
-  </div>
-  <div class="scr" id="tour">
-    <div class="t" id="tTitle"></div><div class="n" id="tN"></div><div class="img"><img id="tImg" alt=""></div><div class="dots" id="tDots"></div>
-    <div class="txt" id="tTxt"></div><div class="ctl"><button id="tPrev">上一張</button><button id="tGo" class="go">去這一宿</button><button id="tNext">下一張</button></div>
-  </div>
-  <div class="scr" id="gallery"><div class="pg"><h2>圖錄</h2><div class="sub" id="gSub"></div><div class="filt" id="gFilt"></div><div class="grid" id="gGrid"></div></div></div>
-  <div class="scr" id="diary"><div class="pg"><h2>旅日記</h2><div class="sub" id="dSub"></div><div class="diary" id="dGrid"></div></div></div>
-  <div class="scr" id="info"><div class="pg"><h2>說明與出處</h2><div class="info" id="iBody"></div></div></div>
-  <div id="cmp"><div class="pick l"><label for="cA">左</label><select id="cA"></select></div><button class="x" id="cX">關閉對照</button><div class="pick r"><label for="cB">右</label><select id="cB"></select></div>
-    <div class="box"><img id="cImgA" alt=""><img id="cImgB" class="top" alt=""><div class="bar" id="cBar"></div></div><input type="range" id="cRange" min="0" max="100" value="50" aria-label="拖曳分隔線"><div class="cap"><div id="cCapA"></div><div id="cCapB"></div></div></div>
-  <div id="bar"><button data-go="map">道中圖</button><span class="mode"><button id="mTrip">旅</button><button id="mArt">畫</button></span><button data-go="gallery">圖錄</button><button data-go="diary">旅日記</button><span class="sp"></span><span class="where" id="where"></span><button data-go="info">說明與出處</button></div>
-</div>
+<header id="top">
+  <a class="brand" href="#/"><span class="seal">東海道</span><b>東海道五十三次</b><small>浮世繪導覽　十宿試作版</small></a>
+  <nav><a href="#/" data-s="map">道中圖</a><a href="#/tours" data-s="tours">主題導覽</a><a href="#/gallery" data-s="gallery">圖錄</a><a href="#/info" data-s="info">說明與出處</a></nav>
+</header>
+<main id="main">
+  <section class="scr" id="map">
+    <div class="mapbox"><svg id="route" viewBox="0 0 1280 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="東海道路線圖：日本橋到京都三条大橋的 55 個地點"></svg><div id="tip"></div>
+      <div class="swipe">← 左右滑動看全線 →</div><div id="legend"><i class="a"></i>可以進去<i class="b"></i>去過了<i class="c"></i>試作版還沒做</div></div>
+    <aside class="mapside"><h1>東海道五十三次</h1><p class="lead" id="mapLead"></p><h3>主題導覽</h3><div id="tourList"></div></aside>
+  </section>
+  <section class="scr" id="st">
+    <aside id="loc">
+      <div class="stname"><span class="no" id="stNo"></span><h2 id="stName"></h2><span class="yomi" id="stYomi"></span></div>
+      <p class="lead" id="stLead"></p>
+      <h3>此處在哪裡</h3>
+      <div id="now"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="pn"><button id="prev">◀ 上一宿</button><button id="next">下一宿 ▶</button></div>
+    </aside>
+    <div id="center">
+      <div id="view"><div class="wrap" id="wrap"><img class="print" id="print" alt=""><div id="marks"></div></div><div id="loupe"><span id="loupeNo"></span></div>
+        <div id="vtools"><button id="btnHs">隱藏標號</button><button id="btnCmp">兩版比較</button></div></div>
+      <div id="thumbs"></div>
+    </div>
+    <aside id="txt">
+      <div class="ptitle"><b id="vTitle"></b><span id="vMeta"></span></div>
+      <div id="vDesc"></div>
+      <h3>畫中的元素<small>點號碼，用放大鏡看</small></h3>
+      <ol id="elems"></ol>
+      <div id="elemNote"></div>
+      <h3>版本比較<small id="anSub"></small></h3>
+      <div id="analysis"></div>
+    </aside>
+  </section>
+  <section class="scr" id="tours"><div class="pg"><h2>主題導覽</h2><p class="sub">把不同宿場的畫排在一起看。</p><div id="tourCards"></div></div></section>
+  <section class="scr" id="tour">
+    <div class="timg"><img id="tImg" alt=""></div>
+    <aside class="ttxt"><div class="t" id="tTitle"></div><div class="n" id="tN"></div><div class="dots" id="tDots"></div><div class="cap" id="tTxt"></div>
+      <div class="ctl"><button id="tPrev">上一張</button><button id="tGo" class="go">去這一宿</button><button id="tNext">下一張</button></div></aside>
+  </section>
+  <section class="scr" id="gallery"><div class="pg"><h2>圖錄</h2><p class="sub" id="gSub"></p><div class="filt" id="gFilt"></div><div class="grid" id="gGrid"></div></div></section>
+  <section class="scr" id="info"><div class="pg"><h2>說明與出處</h2><div class="info" id="iBody"></div></div></section>
+</main>
+<footer id="nav55"><button id="navToggle" aria-expanded="true">五十三次　▾</button><div id="plates"></div></footer>
+<div id="cmp"><div class="cbar"><b id="cTitle"></b><button id="cX">關閉比較</button></div>
+  <div class="cols"><div class="col"><select id="cA" aria-label="左邊的版本"></select><div class="cv"><div class="wrap" id="cWrapA"><img id="cImgA" alt=""></div></div><p id="cCapA"></p></div>
+  <div class="col"><select id="cB" aria-label="右邊的版本"></select><div class="cv"><div class="wrap" id="cWrapB"><img id="cImgB" alt=""></div></div><p id="cCapB"></p></div></div>
+  <div id="cShared"></div></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
