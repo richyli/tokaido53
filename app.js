@@ -179,6 +179,7 @@ function drawThemes() {
   const cell = (o, big) => `<button class="tc" data-k="${o[0]}" data-v="${o[1]}" data-n="${o[2]}" title="${BY[o[0]].name}　${SE[o[1]].name}"><img loading="lazy" src="themes_crops/${th.id}/${o[0]}_${o[1]}_${o[2]}.jpg" alt=""><b>${short(BY[o[0]])}　${SE[o[1]].short}</b>${big ? `<span>${big}</span>` : `<span>${o[5]}</span>`}</button>`;
   const pairs = (tx.pairs || []).map(p => { const o = th.occ.find(x => x[0] === p[0] && x[1] === p[1]); return o ? cell(o, p[2]) : ""; }).join("");
   $("thPairsH").style.display = $("thPairs").style.display = pairs ? "" : "none"; $("thPairs").innerHTML = pairs;
+  const dh = tx.dh; $("thDh").innerHTML = dh ? `<h3>${dh.title}</h3><p class="dhintro">${dh.intro}</p>` + dh.items.map(it => `<section class="dh"><div><h4>${it[0]}</h4><p>${it[1]}</p></div>${it[2] ? `<a href="fuji_dh/${it[2]}" target="_blank" rel="noopener"><img loading="lazy" src="fuji_dh/${it[2]}" alt="${it[0]}"></a>` : ""}</section>`).join("") + `<p class="dhlim">${dh.limits}</p>` : "";
   const vs = ["all"].concat(ser), regsB = ["all"].concat(REG.map((_, i) => i));
   $("thFilt").innerHTML = vs.map(v => `<button data-v="${v}" class="${S.ths === v ? "on" : ""}">${v === "all" ? "全部系列" : SE[v].short}</button>`).join("");
   $("thReg").innerHTML = regsB.map(r => `<button data-r="${r}" class="${String(S.thr) === String(r) ? "on" : ""}">${r === "all" ? "全線" : REG[r][2]}</button>`).join("");

@@ -158,3 +158,11 @@ h3 small{font-family:var(--font);font-size:12px;color:var(--sub);letter-spacing:
 #thMain h3{margin-top:22px}
 @media (max-width:900px){#themes.on{display:block} #thList{display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:6px} #thList button{flex:none;width:auto;border-left:0;border-bottom:3px solid transparent;padding:5px 9px;white-space:nowrap} #thList button.on{border-bottom-color:var(--kin)} #thList .grp{display:none} #thMain{padding:12px 12px 30px;overflow:visible} #thStat{grid-template-columns:1fr} #thGrid{grid-template-columns:repeat(3,1fr)} #thPairs .tc{width:150px}}
 .bar{grid-template-columns:96px 1fr 40px}
+
+/* 富士山的數位分析 */
+.dhintro{font-size:14.5px;color:#ddd3bd;max-width:60em} .dh{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.5fr);gap:18px;align-items:start;margin:14px 0;padding-top:12px;border-top:1px solid var(--line)}
+.dh h4{font-family:var(--min);font-size:16px;margin:0 0 4px;color:var(--kin2);letter-spacing:.08em} .dh p{font-size:14.5px;color:#ddd3bd;margin:0} .dh img{width:100%;display:block;background:#fff;border:1px solid var(--line)}
+.dh:not(:has(img)){grid-template-columns:1fr} .dh:not(:has(img)) p{max-width:60em}
+.dhlim{font-size:13px;color:var(--sub);border-left:3px solid var(--line);padding:6px 12px;margin-top:14px;max-width:62em}
+@media (max-width:900px){.dh{grid-template-columns:1fr}}
+@media (max-width:900px){#themes{max-width:100vw;overflow-x:hidden} #thList{max-width:100vw} #thMain{max-width:100vw}}
