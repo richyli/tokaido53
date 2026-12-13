@@ -234,4 +234,4 @@ function drawMuseum() {
 $("mQ").oninput = () => drawMuseum();
 document.querySelectorAll("#mstart button").forEach(b => b.onclick = () => go(b.dataset.go));
 
-route(); window.READY = true; window.APP = { S, go, vers, pick };
+route(); window.READY = true; window.APP = { S, go, vers, pick, keys: PILOT.map(s => s.key) };
